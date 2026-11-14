@@ -417,8 +417,10 @@ export function startSession(data, { sessionId, round, easy = false, short = fal
   d.active = {
     sessionId, round, kind: plan.kind, start: now, easy: !!easy, short: !!short, sets: [],
     targets: Object.fromEntries(plan.exercises.map((e) => [e.id, e.target])),
-    restEndsAt: null, restSeconds: null, editing: null,
+    lines: plan.lines, restEndsAt: null, restSeconds: null, editing: null,
   };
+  // "say so once": starting a session that carries the set-change notice marks it as shown
+  if (plan.setChangeNotice) d.state.asked.setChangeNoticeRound = round;
   return d;
 }
 export function confirmSet(data, { ex, n, kg, reps }, restEndsAt = null, restSeconds = null) {
@@ -660,4 +662,18 @@ export function homeInfo(data, now) {
     banner: bannerFor(data, nowDate),
     checkIns: checkIns(data, next.round),
   };
+}
+
+// ---------------------------------------------------------------- display formatting shared by UI and report
+
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function fmtDay(date) { const [, m, d] = date.split('-').map(Number); return `${WEEKDAYS[weekday(date)]} ${d} ${MONTHS[m - 1]}`; }
+export function fmtDayMonth(date) { const [, m, d] = date.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; }
+export function fmtClock(seconds) { const s = Math.max(0, Math.round(seconds)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; }
+export function fmtAgo(days) { return days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`; }
+export function fmtSet(kg, reps, type) {
+  if (type === 'practice') return `${reps} reps`;
+  if (isBodyweightType(type)) return `${kg ? `BW+${fmtKg(kg)}` : 'BW'} × ${reps}`;
+  return `${kg == null ? '—' : fmtKg(kg)} × ${reps}`;
 }

@@ -347,3 +347,17 @@ test('history across sessions: lateral raise in C uses the A result as last time
   const a3 = planNext(d, L.addDays(d2, 7));
   assert.equal(ex(a3, 'lateral_raise').sets[0].kg, 8); // all top in C -> +1
 });
+
+test('starting a session stores its lines and marks the set-change notice as shown', () => {
+  const { d, date } = toRound(fresh(), 6);
+  const flagged = doRound(d, date, { A: { elbow: true } });
+  const later = at(L.addDays(date, 20));
+  const started = L.startSession(flagged, { sessionId: 'C', round: 7, now: later });
+  assert.ok(started.active.lines.includes('Arm sets stay as they are: elbow flag.'));
+  assert.equal(started.state.asked.setChangeNoticeRound, 7);
+  assert.equal(L.buildSessionPlan(started, { sessionId: 'C', round: 7, now: later }).lines.includes('Arm sets stay as they are: elbow flag.'), false);
+  assert.equal(L.fmtDay('2026-12-01'), 'Tue 1 Dec');
+  assert.equal(L.fmtClock(2730), '45:30');
+  assert.equal(L.fmtSet(2.5, 6, 'bodyweight'), 'BW+2.5 × 6');
+  assert.equal(L.fmtSet(null, 4, 'practice'), '4 reps');
+});

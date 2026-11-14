@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<title>Gym</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app" hidden></main>
+<section id="install" class="install">
+  <h1>Gym tracker</h1>
+  <p>This tracker runs only as a Home Screen app. That gives it its own storage, which Safari does not clear the way it clears a browser tab's data.</p>
+  <ol>
+    <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
+    <li>Choose <strong>Add to Home Screen</strong>.</li>
+    <li>Leave <strong>Open as Web App</strong> switched on and tap <strong>Add</strong>.</li>
+    <li>Open <strong>Gym</strong> from your Home Screen.</li>
+  </ol>
+  <p class="muted">Nothing is logged in a browser tab.</p>
+  <noscript><p class="amber">JavaScript is off. The tracker needs it.</p></noscript>
+</section>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
