@@ -15,6 +15,8 @@ const ASSETS = [
   './src/platform.js',
   './src/program.js',
   './src/version.js',
+  './src/report.js',
+  './src/update.js',
   './icons/icon-180.png',
   './icons/icon-512.png',
 ];

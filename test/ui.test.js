@@ -90,9 +90,13 @@ test('check-in measurement, test round and practice rows render', () => {
 });
 
 test('more renders with program, settings, overrides and app sections', () => {
-  const m = clean(renderMore(fresh(), ui()));
-  for (const s of ['Bench offset', 'Minimal mode', 'Start test round now', 'Version', 'Persistent storage: checking']) assert.ok(m.includes(s), s);
-  const m2 = clean(renderMore(L.setRound(fresh(), 8), ui({ persist: { supported: true, granted: false }, updateReady: true })));
+  const m = clean(renderMore(fresh(), ui(), at(START, '20:00')));
+  for (const s of ['Bench offset', 'Minimal mode', 'Start test round now', 'Version', 'Persistent storage: checking', 'Report', 'Update program', 'Back up', 'Restore', 'Everything so far', 'Covers 0 sessions']) assert.ok(m.includes(s), s);
+  const m3 = clean(renderMore(L.markReported(fresh(), at(START, '10:00')), ui({ importResult: { ok: true, program: { version: 2 }, changes: ['Version 1 → 2'] }, fallback: { at: 'backup', text: '{}' }, message: 'x', messageAt: 'report' }), at(START, '20:00')));
+  assert.ok(m3.includes('Since last report (Mon 16 Nov)'));
+  assert.ok(m3.includes('<li>Version 1 → 2</li>'));
+  assert.ok(m3.includes('id="fallback-text"'));
+  const m2 = clean(renderMore(L.setRound(fresh(), 8), ui({ persist: { supported: true, granted: false }, updateReady: true }), at(START, '20:00')));
   assert.ok(m2.includes('Skip the deload'));
   assert.ok(m2.includes('not granted'));
   assert.ok(m2.includes('Update ready'));

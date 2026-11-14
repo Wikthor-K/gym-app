@@ -1,6 +1,7 @@
 // Rendering: pure functions from (data, ui state, now) to HTML strings. No logic lives here.
 import * as L from './logic.js';
 import { APP_VERSION } from './version.js';
+import * as R from './report.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const kgStr = (kg) => (kg == null ? '' : L.fmtKg(kg));
@@ -217,9 +218,71 @@ export function renderFinish(data, ui, now) {
   </section>`;
 }
 
+
+// ---------------------------------------------------------------- More: report, update, backup, restore
+
+function msg(ui, at) {
+  if (!ui.message || (ui.messageAt || 'overrides') !== at) return '';
+  return `<p class="${ui.messageKind === 'error' ? 'amber' : 'msg'}">${esc(ui.message)}</p>`;
+}
+function fallbackBox(ui, at) {
+  if (!ui.fallback || ui.fallback.at !== at) return '';
+  return `<p class="muted">Copy did not work here. Tap "Select all", then Copy.</p>
+    <textarea class="box" id="fallback-text" rows="8" spellcheck="false">${esc(ui.fallback.text)}</textarea>
+    <div class="row"><button class="btn grow" data-action="fallback-select">Select all</button><button class="btn grow" data-action="fallback-hide">Hide</button></div>`;
+}
+function reportSection(data, ui, now) {
+  const w = R.reportWindow(data, ui.reportRange, now);
+  const n = R.sessionsInWindow(data, w).length;
+  const last = data.state.lastReportAt;
+  const opts = [
+    ['sinceLast', last ? `Since last report (${L.fmtDay(L.dateOf(last))})` : 'Everything so far'],
+    ['week', 'Last 7 days'],
+    ['block', 'Whole block'],
+  ];
+  return `<section class="card" id="report"><h3>Report</h3>
+    ${opts.map(([v, l]) => `<label class="toggle"><span>${esc(l)}</span><input type="radio" name="range" value="${v}" ${ui.reportRange === v ? 'checked' : ''}></label>`).join('')}
+    <p class="muted">Covers ${n} session${n === 1 ? '' : 's'}, ${L.fmtDay(w.from)} to ${L.fmtDay(w.to)}, plus the full program.</p>
+    <div class="row"><button class="btn grow" data-action="report-copy">Copy</button><button class="btn grow" data-action="report-share">Share file</button></div>
+    ${msg(ui, 'report')}${fallbackBox(ui, 'report')}
+  </section>`;
+}
+function updateSection(data, ui) {
+  const r = ui.importResult;
+  const prev = data.previousProgram;
+  return `<section class="card" id="update"><h3>Update program</h3>
+    <p class="muted">Paste the coach's JSON, or pick a file. Nothing changes until you tap Apply.</p>
+    <textarea id="import-text" rows="4" autocomplete="off" spellcheck="false" placeholder="{ &quot;schema&quot;: 1, &quot;version&quot;: ${data.program.version + 1}, ... }">${esc(ui.importText || '')}</textarea>
+    <input type="file" id="import-file" accept=".json,.txt,application/json,text/plain">
+    <button class="btn wide" data-action="import-check">Check</button>
+    ${r && !r.ok ? `<p class="amber">${esc(r.error)}</p>` : ''}
+    ${r && r.ok ? `<p>Changes in v${esc(r.program.version)}:</p><ul class="changes">${r.changes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+      <div class="row"><button class="btn primary grow" data-action="import-apply">Apply</button><button class="btn grow" data-action="import-cancel">Cancel</button></div>` : ''}
+    ${prev ? `<button class="btn wide" data-action="undo-update">Undo last update (back to v${esc(prev.version)})</button>` : ''}
+    ${msg(ui, 'update')}
+  </section>`;
+}
+function backupSection(data, ui) {
+  const last = data.state.lastBackupAt;
+  return `<section class="card" id="backup"><h3>Back up</h3>
+    <p class="muted">One file with everything: program, log, bodyweight, sleep, flags and state. Last backup: ${last ? `${L.fmtDay(L.dateOf(last))} ${L.timeOf(last)}` : 'never'}.</p>
+    <div class="row"><button class="btn grow" data-action="backup-copy">Copy</button><button class="btn grow" data-action="backup-share">Share file</button></div>
+    ${msg(ui, 'backup')}${fallbackBox(ui, 'backup')}
+  </section>`;
+}
+function restoreSection(data, ui) {
+  return `<section class="card" id="restore"><h3>Restore</h3>
+    <p class="muted">Paste a backup or pick the file. Restoring replaces everything in the app.</p>
+    <textarea id="restore-text" rows="3" autocomplete="off" spellcheck="false">${esc(ui.restoreText || '')}</textarea>
+    <input type="file" id="restore-file" accept=".json,.txt,application/json,text/plain">
+    <button class="btn wide" data-action="restore">Restore…</button>
+    ${msg(ui, 'restore')}
+  </section>`;
+}
+
 // ---------------------------------------------------------------- More
 
-export function renderMore(data, ui, extra = '') {
+export function renderMore(data, ui, now) {
   const { program, state } = data;
   const next = L.nextSession(data);
   const q = L.queueFor(program, state);
@@ -231,7 +294,10 @@ export function renderMore(data, ui, extra = '') {
     <p>${esc(program.name)} · v${esc(program.version)}</p>
     <p class="muted">Round ${state.round} · next: Session ${esc(next.sessionId)}${state.minimalMode ? ' · minimal mode' : ''}</p>
   </section>
-  ${extra}
+  ${reportSection(data, ui, now)}
+  ${updateSection(data, ui)}
+  ${backupSection(data, ui)}
+  ${restoreSection(data, ui)}
   <section class="card"><h3>Settings</h3>
     <label class="field">Bench offset (kg)
       <div class="stepper">
@@ -250,7 +316,7 @@ export function renderMore(data, ui, extra = '') {
     <button class="btn wide" data-action="start-test">Start test round now</button>
     <button class="btn wide" data-action="edit-last" ${data.sessions.length ? '' : 'disabled'}>Edit last logged session</button>
     <button class="btn wide" data-action="delete-last" ${data.sessions.length ? '' : 'disabled'}>Delete last logged session</button>
-    ${ui.message ? `<p class="msg">${esc(ui.message)}</p>` : ''}
+    ${msg(ui, 'overrides')}
   </section>
   <section class="card"><h3>App</h3>
     <p>Version ${esc(APP_VERSION)}</p>
