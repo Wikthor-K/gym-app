@@ -222,6 +222,8 @@ function boot() {
     else render();
   });
   if (data.active && data.active.editing == null) P.wakeLock.request();
+  P.requestPersist().then((r) => { ui.persist = r; if (!data.active && ui.view === 'more') render(); });
+  P.registerServiceWorker(() => { ui.updateReady = true; if (!data.active && ui.view === 'more') render(); });
 }
 
 if (P.isStandalone() || DEV) boot();
