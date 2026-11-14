@@ -343,3 +343,14 @@ Added during implementation. The brief above is the original; this section recor
 - "Since the last report" counts from the last successful Copy or Share of a report.
 - Approved additions beyond the brief: a "Discard session" link at the bottom of the Session screen (with confirm); an "Update ready: close and reopen the app" line in More; a copy fallback box when the clipboard write fails.
 - Workflow: first deployment right after the screens step so later steps can be checked on the phone; one git commit per finished step.
+
+### 2026-11-14 · Decisions taken while building steps 2 to 5
+
+- The app is called "Gym" on the Home Screen.
+- The report's request line says "Keep N sessions per round" with N taken from the active queue (two in minimal mode), and the "Target" column shows the target text that was on screen during the session (stored with the session).
+- The bench offset lives in the program JSON (`bench.offsetKg`), is edited from More, and appears in the change list when an imported program changes it.
+- Editing the last logged session keeps its original start and end times. Deleting it makes that session next again.
+- The session screen shows one editable set at a time (the next one, highlighted); other sets are one-tap rows and can be opened by tapping them.
+- Bench build sets are prefilled with the top of the range (the cue says "Aim for 5"); other new targets with the bottom of the range; "beat last time" sets with last time's reps.
+- The deload-skip question, "Block finished", the backup reminder and the minimal-mode offer share the single Home banner slot, in that order of priority.
+- Development bypass: on `localhost` the Home Screen gate is skipped so the screens can be checked in a desktop browser. On the phone's URL it is always enforced.
