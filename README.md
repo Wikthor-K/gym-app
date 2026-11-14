@@ -4,16 +4,15 @@ A personal training tracker that runs as a Home Screen web app on an iPhone. Sta
 
 ## Deploy (GitHub Pages)
 
-1. On github.com create an empty **public** repository called `gym-app` (no README, no .gitignore). The free plan only serves Pages from public repositories, so the code and the program JSON, including the brief text, are public.
-2. Push from this folder:
+The app is published at <https://wikthor-k.github.io/gym-app/> from the public repository `Wikthor-K/gym-app`. GitHub publishes the `gh-pages` branch automatically, so a deploy is one push that updates both branches:
 
-   ```
-   git remote add origin git@github.com:Wikthor-K/gym-app.git
-   git push -u origin main
-   ```
+```
+git push origin main main:gh-pages
+```
 
-3. In the repository: Settings → Pages → Build and deployment → Source "Deploy from a branch" → Branch `main`, folder `/ (root)` → Save.
-4. After about a minute the app is at <https://wikthor-k.github.io/gym-app/>. Every later `git push` to `main` redeploys it. GitHub serves files with a 10-minute cache.
+The site updates about a minute later; GitHub serves files with a 10-minute cache. The repository is public, so the code and the program JSON, including the brief text, are public.
+
+If you would rather publish from `main` alone: Settings → Pages → Source "Deploy from a branch" → `main`, `/ (root)` → Save, then delete the `gh-pages` branch and push only `main` from then on.
 
 Keep the URL stable. A different address is a different app with empty storage; if you ever move it, back up first and restore on the new address.
 
@@ -40,7 +39,7 @@ Do not delete the Home Screen icon: that deletes the app's storage. Back up firs
 
 ## How updates reach the phone
 
-1. Change the code, bump `APP_VERSION` in `src/version.js` and `VERSION` in `sw.js` to the same value (a test enforces it), run `node --test`, commit, push.
+1. Change the code, bump `APP_VERSION` in `src/version.js` and `VERSION` in `sw.js` to the same value (a test enforces it), run `node --test`, commit, then `git push origin main main:gh-pages`.
 2. The next time the app is opened with network, it downloads the new version in the background. More then shows "Update ready: close and reopen the app".
 3. Swipe the app away in the app switcher and open it again. Updates never touch stored data.
 

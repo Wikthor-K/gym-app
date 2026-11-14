@@ -354,3 +354,4 @@ Added during implementation. The brief above is the original; this section recor
 - Bench build sets are prefilled with the top of the range (the cue says "Aim for 5"); other new targets with the bottom of the range; "beat last time" sets with last time's reps.
 - The deload-skip question, "Block finished", the backup reminder and the minimal-mode offer share the single Home banner slot, in that order of priority.
 - Development bypass: on `localhost` the Home Screen gate is skipped so the screens can be checked in a desktop browser. On the phone's URL it is always enforced.
+- Hosting: GitHub Pages publishes the `gh-pages` branch automatically, so the first deploy needed no settings change. A deploy pushes `main` and `gh-pages` together (`git push origin main main:gh-pages`). Live since 2026-11-14 at https://wikthor-k.github.io/gym-app/.
